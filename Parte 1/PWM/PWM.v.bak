@@ -1,0 +1,37 @@
+module PWM(
+    input clk,
+    input wire reset,
+    input wire[7:0] duty,
+    output reg PWM
+);
+
+// divisor
+
+reg[15:0] div; // Añade esperas de 2^16 ciclos de clk
+wire tick;
+
+
+always @(posedge clk or posedge reset) begin
+    if(reset) 
+        div <= 0;
+    else
+        div <= div+1'b1;
+end
+
+assign tick = (div == 0);
+
+
+reg [7:0] contador; 
+
+always @(posedge clk or posedge reset) begin
+
+    if(reset)
+        contador <= 0;
+    else if (tick)
+        contador <= contador+1'b1;
+
+    PWM <= (contador < duty);
+
+end
+
+endmodule
