@@ -17,18 +17,18 @@ wire[19:0] senal = 50_000 + control * 3_333;// Mapeo
 
 always @(posedge clk) begin
     if (resetActivo) begin
-        PWM<=0;
-        contadorPeriodo<=0;
-    end
-
-    if (contadorPeriodo < senal) //invertir salida
-       PWM <= 1;
-    else
         PWM <= 0;
-    
-    if (contadorPeriodo == 999_999)
         contadorPeriodo <= 0;
-    else
-        contadorPeriodo <= contadorPeriodo+1;
+    end
+    else begin
+        // pulso en alto mientras el contador no llegue a "senal"
+        PWM <= (contadorPeriodo < senal);
+
+        if (contadorPeriodo == 999_999)
+            contadorPeriodo <= 0;
+        else
+            contadorPeriodo <= contadorPeriodo + 1'b1;
+    end
 end
 
+endmodule

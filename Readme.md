@@ -2,6 +2,8 @@
 
 Implementation of a programmable PWM generator on a Cyclone IV FPGA (50 MHz) for LED brightness control and standard servo motor positioning, designed entirely in Verilog with modular architecture.
 
+![LED on-time at 25, 50 and 75 percent, measured in simulation](img/pwm.png)
+
 ## Overview
 
 Pulse Width Modulation (PWM) is a fundamental technique in digital systems for controlling analog devices using digital outputs. This project implements a general-purpose PWM generator on an Altera Cyclone IV FPGA, applied to two use cases:
@@ -43,7 +45,7 @@ always @(posedge clk) begin
 end
 ```
 
-The 8 switches are inverted (`duty_real = ~switches`) to map intuitively: all-off = 0% brightness, all-on = 100% brightness.
+The 8 switches are inverted (`duty_real = ~switches`) to map intuitively: all-off = 0% brightness, all-on = maximum brightness (99.6%).
 
 ### Servo Motor Control
 
@@ -83,7 +85,7 @@ External 5V      —— Vcc (red)
 | 10111111 | 64 | 25% | Dim |
 | 01111111 | 128 | 50% | Medium |
 | 00111111 | 192 | 75% | Bright |
-| 00000000 | 255 | 100% | Maximum |
+| 00000000 | 255 | 99.6% | Maximum |
 
 Measured PWM frequency: **≈763 Hz**, consistent with the theoretical calculation `f = 50 MHz / 2¹⁶`.
 
@@ -92,10 +94,19 @@ Measured PWM frequency: **≈763 Hz**, consistent with the theoretical calculati
 | Position value | T_on calculated | Expected angle |
 |---|---|---|
 | 0 | 1.000 ms | 0° / Full CCW |
-| 7 | 1.499 ms | ≈90° / Stopped |
-| 15 | 1.999 ms | ≈180° / Full CW |
+| 7 | 1.467 ms | ≈84° / Almost stopped |
+| 15 | 2.000 ms | ≈180° / Full CW |
 
 The signals were verified with an oscilloscope confirming correct timing. (Note: the specific servo unit used was a continuous-rotation 360° type, so PWM maps to rotation direction instead of angle.)
+
+## Simulate it
+
+Both testbenches measure the signal and compare it with the expected value.
+
+```bash
+iverilog -g2012 -o pwm.vvp "Parte 1/PWM/PWM.v" "Parte 1/PWM/tb_PWM.v" && vvp pwm.vvp
+iverilog -g2012 -o servo.vvp "Parte 2/PWM_Servo.v" "Parte 2/tb_PWM_Servo.v" && vvp servo.vvp
+```
 
 ## Key Learnings
 
